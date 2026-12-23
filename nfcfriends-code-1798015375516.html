@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Απόρρητος Φάκελος NFC</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #121a30;
+      --text: #eef2ff;
+      --muted: #9aa7c7;
+      --accent: #f59e0b;
+      --border: rgba(255,255,255,.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #1b2748, var(--bg));
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.45);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid rgba(245,158,11,.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    .profile { color: var(--muted); margin: 0 0 18px; font-size: 14px; }
+    .quote {
+      font-size: 19px;
+      line-height: 1.5;
+      padding: 18px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.04);
+      border-left: 4px solid var(--accent);
+      margin-bottom: 18px;
+    }
+    .modes { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    button.active {
+      background: var(--accent);
+      color: #111827;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="badge" id="code">ΦΑΚΕΛΟΣ #01</div>
+    <h1 id="name">Όνομα</h1>
+    <p class="profile" id="profile">Προφίλ</p>
+    <div class="quote" id="quote"></div>
+    <div class="modes" id="modes"></div>
+  </main>
+
+  <script>
+    const DOSSIERS = {
+      1: {
+        code: "ΣΟΜΕΛΙΕ-01",
+        name: "[Όνομα 1]",
+        profile: "Εκλεπτυσμένος / ποτό",
+        variants: {
+          balanced: "Ο/Η [Όνομα 1] δεν πίνει απλώς — κάνει γευστική δοκιμή στα σφηνάκια. Σκανάρετε μόνο αν έχετε σοβαρό μεζέ και άδεια κάρτα.",
+          short: "Σομελιέ της νύχτας, ερασιτέχνης της επιστροφής στο σπίτι. Εγγύηση καλής διάθεσης μέχρι το τρίτο κοκτέιλ.",
+          sharp: "Επίσημη διάγνωση: αισθητική υψηλού επιπέδου, αντοχή στο πρωινό ξύπνημα επιπέδου «μηδέν»."
+        }
+      },
+      2: {
+        code: "ΔΙΟΡΘΩΤΗΣ-02",
+        name: "[Όνομα 2]",
+        profile: "Εριστικός με χιούμορ / διορθώνει τους άλλους",
+        variants: {
+          balanced: "Ο/Η [Όνομα 2] μόλις διόρθωσε τη σύνταξη αυτής της πρότασης στο μυαλό του — αλλά αν χρειαστείς βοήθεια στις 3 τα ξημερώματα, θα είναι ο πρώτος εκεί.",
+          short: "Αρχισυντάκτης της παρέας χωρίς μισθό. Εριστικός στο σπορ, ανεκτίμητος στην ανάγκη.",
+          sharp: "Επίσημη προειδοποίηση: το μπρελόκ περιέχει ίχνη «ουσιαστικά, αν το δεις αλλιώς…». Αποζημίωση φιλίας: εγγυημένη."
+        }
+      },
+      3: {
+        code: "ΑΦΗΡΗΜΕΝΟΣ-03",
+        name: "[Όνομα 3]",
+        profile: "Στον κόσμο του / γέλιο",
+        variants: {
+          balanced: "Ο/Η [Όνομα 3] μόλις άκουσε την ερώτησή σου, απάντησε σε άλλο σύμπαν και η παρέα έκλαψε πάλι. Σκανάρετε μόνο αν έχετε χρόνο να περιμένετε το reboot.",
+          short: "Μόνιμος κάτοικος παράλληλης πραγματικότητας. Δεν φταίει αυτός — απλώς η δική μας συχνότητα είναι βαρετή.",
+          sharp: "Επίσημη διάγνωση: εργοστασιακή ρύθμιση «αφηρημένος», με μπόνους ατάκα που σώζει κάθε τραπέζι χωρίς να το καταλάβει."
+        }
+      },
+      4: {
+        code: "ΠΡΟΒΑΤΙΝΑ-04",
+        name: "[Όνομα 4]",
+        profile: "Λιγομίλητος / προβατίνα",
+        variants: {
+          balanced: "Ο/Η [Όνομα 4] δεν σπαταλά λέξεις — τις φυλάει όλες για να πει «φέρε κι άλλη προβατίνα». Λιγότερη φασαρία, περισσότερο λίπος.",
+          short: "Σιωπηλός εγγυητής του κρέατος. Αν δεν μιλάει, μάλλον μασάει.",
+          sharp: "Επίσημη διάγνωση: ποσοστό λόγου 4%, ποσοστό αφοσίωσης στα κάρβουνα 96%. Μη διακόπτετε κατά τη διάρκεια της κατάνυξης."
+        }
+      },
+      5: {
+        code: "ΑΣΤΡΟ-05",
+        name: "[Όνομα 5]",
+        profile: "Χωρίς μαλλιά / αστέρια",
+        variants: {
+          balanced: "Ο/Η [Όνομα 5] ψάχνει τους γαλαξίες με τηλεσκόπιο, ενώ το κεφάλι του έχει ήδη γίνει αεροδιάδρομος για κομήτες. Μηδέν τριβή με τον άνεμο, μέγιστη αεροδυναμική.",
+          short: "Αστρονόμος στην καρδιά, φωτεινός φάρος στην πράξη. Δεν χρειάζεται σαμπουάν — μόνο αντηλιακό.",
+          sharp: "Επίσημη διάγνωση: η μόνη βαρύτητα που τον απασχολεί είναι στα άστρα, γιατί τα μαλλιά του πήραν σύνταξη νωρίς."
+        }
+      },
+      6: {
+        code: "ΚΑΜΒΑΣ-06",
+        name: "[Όνομα 6]",
+        profile: "Καλλιτέχνις / ξεροκέφαλη",
+        variants: {
+          balanced: "Η [Όνομα 6] βλέπει τον κόσμο σαν καμβά — και το «όχι» σαν απλή πρόταση για χρωματική διόρθωση. Αν διαφωνήσετε μαζί της, απλώς αλλάξτε γωνία λήψης.",
+          short: "Έμπνευση 100%, συμβιβασμός 0%. Το έργο της είναι αριστούργημα — η άποψή της δεν συζητιέται.",
+          sharp: "Επίσημη διάγνωση: δημιουργική ιδιοφυΐα με βράχο στη θέση της ευελιξίας. Μη ζητάτε εναλλακτική — ζητάτε έγκριση."
+        }
+      },
+      7: {
+        code: "ΚΟΙΝΑ-07",
+        name: "[Όνομα 7]",
+        profile: "Αφηρημένη στη μπιρίμπα / κοινά",
+        variants: {
+          balanced: "Η [Όνομα 7] μπορεί να αναλύσει το μέλλον της πόλης σε τρία λεπτά, αλλά στη μπιρίμπα ξεχνάει τι έριξε πριν δέκα δευτερόλεπτα. Σκανάρετε μόνο αν έχετε υπομονή για επανέλεγχο τράπουλας.",
+          short: "Δημόσια διοίκηση στα κοινά, άτακτο καρέ στην τράπουλα. Αν ρωτήσει «ποιος παίζει;», μάλλον είναι ήδη η σειρά της.",
+          sharp: "Επίσημη διάγνωση: σωτηρία της κοινωνίας σε εκκρεμότητα, έλεγχος φύλλων σε μόνιμη αποσύνδεση. Ο συμπαίκτης της παίρνει επίδομα αντοχής."
+        }
+      },
+      8: {
+        code: "ΣΕΙΡΕΣ-08",
+        name: "[Όνομα 8]",
+        profile: "Αριστερή / σειρές στην τηλεόραση",
+        variants: {
+          balanced: "Η [Όνομα 8] αγωνίζεται για την αναδιανομή του χρόνου οθόνης — κυρίως υπέρ του δικού της καναπέ. Συνέλευση εγκρίνει: ένα ακόμα επεισόδιο πριν την ανασύνταξη.",
+          short: "Συνδικαλίστρια του binge-watching. Απεργία από τις 21:00 και μετά, εκτός αν βγει καινούργια σεζόν.",
+          sharp: "Επίσημη διάγνωση: θεωρία στο τραπέζι, πρακτική στο τηλεκοντρόλ. Απαλλοτρίωση του τελευταίου πατακιού υπέρ των μαζών."
+        }
+      },
+      9: {
+        code: "ΠΟΝΤΟΙ-09",
+        name: "[Όνομα 9]",
+        profile: "Κοντή / λάθη στη μπιρίμπα",
+        variants: {
+          balanced: "Η [Όνομα 9] δεν χρειάζεται σκαμπό για να φτάσει την τράπουλα — απλώς φτάνει πάντα στο λάθος φύλλο πρώτη. Σκανάρετε μόνο αν είστε έτοιμοι για επανυπολογισμό πόντων στη μπιρίμπα.",
+          short: "Συμπυκνωμένη δόση μπιρίμπας. Το ύψος είναι προαιρετικό, η αισιοδοξία στο κατέβασμα είναι υποχρεωτική.",
+          sharp: "Επίσημη διάγνωση: κάτω από το ραντάρ, πάνω από το όριο ασφαλείας της τράπουλας. Μάρτυρες: οι συμπαίκτες που έκλαψαν με το «νόμιζα ότι έβγαινε»."
+        }
+      },
+      10: {
+        code: "ΣΤΥΛ-10",
+        name: "[Όνομα 10]",
+        profile: "Μόδα / σύμβουλος μπιρίμπας",
+        variants: {
+          balanced: "Η [Όνομα 10] ντύνεται για πασαρέλα και παίρνει θέση πίσω από τον παίκτη της σαν σύμβουλος υψηλής ραπτικής — χωρίς καμία ευθύνη όταν καίγεται η μπιρίμπα. Σκανάρετε μόνο αν αντέχετε κριτική στυλ και τράπουλας μαζί.",
+          short: "Στυλίστρια με έδρα τον καναπέ, σύμβουλος χωρίς χέρια. Η μόδα αλλάζει, η «συμβουλή» της στη μπιρίμπα μένει.",
+          sharp: "Επίσημη διάγνωση: μηδενικό ρίσκο με δικά της φύλλα, μέγιστη σιγουριά στις κινήσεις των άλλων. Το φόρεμα είναι 10/10, η πάσα της είναι για φυλάκιση."
+        }
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id") || "1";
+    const entry = DOSSIERS[id] || DOSSIERS[1];
+
+    document.getElementById("code").textContent = `ΦΑΚΕΛΟΣ #${String(id).padStart(2, "0")} · ${entry.code}`;
+    document.getElementById("name").textContent = entry.name;
+    document.getElementById("profile").textContent = entry.profile;
+
+    const labels = [
+      ["balanced", "Ισορροπημένη"],
+      ["short", "Κοφτή"],
+      ["sharp", "Πιο αιχμηρή"]
+    ];
+    const quoteEl = document.getElementById("quote");
+    const modesEl = document.getElementById("modes");
+
+    function setMode(key) {
+      quoteEl.textContent = entry.variants[key];
+      [...modesEl.children].forEach(btn => btn.classList.toggle("active", btn.dataset.key === key));
+    }
+
+    labels.forEach(([key, label]) => {
+      const btn = document.createElement("button");
+      btn.textContent = label;
+      btn.dataset.key = key;
+      btn.onclick = () => setMode(key);
+      modesEl.appendChild(btn);
+    });
+
+    setMode("balanced");
+  </script>
+</body>
+</html>
