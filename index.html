@@ -126,7 +126,7 @@
       const entry = DOSSIERS[rawId] || DOSSIERS[1];
 
       document.getElementById("name").textContent = entry.name;
-      document.getElementById("role").textContent = entry.role;
+      document.getElementById("role").textContent = `${entry.role} · ${window.location.search}`;
       document.getElementById("description").textContent = entry.description;
     }
 
