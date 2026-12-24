@@ -120,13 +120,21 @@
       }
     };
 
-    const params = new URLSearchParams(window.location.search);
-    const rawId = Number(params.get("id"));
-    const entry = DOSSIERS[rawId] || DOSSIERS[1];
+    <script>
+    const DOSSIERS = {
+      // ... τα 10 προφίλ σου όπως είναι ...
+    };
 
-    document.getElementById("name").textContent = entry.name;
-    document.getElementById("role").textContent = entry.role;
-    document.getElementById("description").textContent = entry.description;
+    function renderDossier() {
+      const params = new URLSearchParams(window.location.search);
+      const rawId = Number(params.get("id"));
+      const entry = DOSSIERS[rawId] || DOSSIERS[1];
+
+      document.getElementById("name").textContent = entry.name;
+      document.getElementById("role").textContent = entry.role;
+      document.getElementById("description").textContent = entry.description;
+    }
+
+    renderDossier();
+    window.addEventListener("pageshow", renderDossier);
   </script>
-</body>
-</html>
