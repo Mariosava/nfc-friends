@@ -55,6 +55,17 @@
       font-size: 1.06rem;
       line-height: 1.65;
     }
+
+    .reload-btn {
+      margin-top: 18px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -63,6 +74,7 @@
       <h1 id="name"></h1>
       <p id="role" class="role"></p>
       <p id="description" class="description"></p>
+      <button id="reloadBtn" type="button" class="reload-btn">Ανανέωση</button>
     </article>
   </main>
 
@@ -89,7 +101,7 @@
         description: "Σιγλη ιχθύος κατά τη διάρκεια της παρτίδας, στήνει το βλέμμα του σε μια χιλιάρα σαν να κυνηγάει τρομοκράτη και κάθε φορά που απλώνει το χέρι για τράβηγμα, η τύχη φαίνεται να έχει πάρει άδεια."
       },
       5: {
-        name: "Χρήστος",
+        name: "Φίλος 5",
         role: "Ο «Αστροφυσικός της Μπιρίμπας»",
         description: "Παίρνει πόζα αποστολής NASA, σιωπά σαν να σχεδιάζει προσεδάφιση στον Δία, καίει δύο φύλλα σε χρόνο διαστήματος — και στο τέλος κάνει κίνηση που αφήνει όλο το τραπέζι να ρωτάει «μα καλά, αυτό ήθελε τόση σκέψη;»."
       },
@@ -126,12 +138,22 @@
       const entry = DOSSIERS[rawId] || DOSSIERS[1];
 
       document.getElementById("name").textContent = entry.name;
-      document.getElementById("role").textContent = `${entry.role} · ${window.location.search}`;
+      document.getElementById("role").textContent = entry.role;
       document.getElementById("description").textContent = entry.description;
     }
 
     renderDossier();
     window.addEventListener("pageshow", renderDossier);
+    window.addEventListener("popstate", renderDossier);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) renderDossier();
+    });
+
+    document.getElementById("reloadBtn").addEventListener("click", () => {
+      const url = new URL(window.location.href);
+      url.searchParams.set("_r", Date.now().toString());
+      window.location.replace(url.toString());
+    });
   </script>
 </body>
 </html>
